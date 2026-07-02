@@ -159,6 +159,15 @@ function initializeData() {
     const data = JSON.parse(localStorage.getItem('portfolioData'));
     let updated = false;
 
+    // Check if the base properties are present. If not, seed them from defaults.
+    const keys = ['profile', 'workExperience', 'education', 'skills', 'projects', 'certifications', 'achievements', 'references', 'inbox'];
+    keys.forEach(k => {
+      if (!data[k]) {
+        data[k] = DEFAULT_PORTFOLIO_DATA[k];
+        updated = true;
+      }
+    });
+
     if (data.projects) {
       data.projects.forEach((p, idx) => {
         if (!p.image) {
@@ -234,10 +243,14 @@ async function getPortfolioData() {
       return local;
     }
 
-    if (data && data.data) {
+    if (data && data.data && Object.keys(data.data).length > 0) {
       // Sync local storage with DB
       savePortfolioDataSync(data.data);
       return data.data;
+    } else {
+      // Seed database with local data since database row is empty
+      await supabaseClient.from('portfolio_config').upsert({ id: 1, data: local });
+      return local;
     }
   } catch (err) {
     console.warn("Supabase sync failed, using local storage:", err);
