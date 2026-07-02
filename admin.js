@@ -546,8 +546,13 @@ window.clearInbox = function() {
 // Forms submit handlers
 function setupForms() {
   // Profile Submit
-  document.getElementById('profile-form').addEventListener('submit', (e) => {
+  document.getElementById('profile-form').addEventListener('submit', async (e) => {
     e.preventDefault();
+    const submitBtn = e.target.querySelector('button[type="submit"]');
+    const originalText = submitBtn.textContent;
+    submitBtn.textContent = 'Saving...';
+    submitBtn.disabled = true;
+
     localData.profile.name = document.getElementById('profile-name').value.trim();
     localData.profile.role = document.getElementById('profile-role').value.trim();
     localData.profile.tagline = document.getElementById('profile-tagline').value.trim();
@@ -559,13 +564,26 @@ function setupForms() {
     localData.profile.languages = document.getElementById('profile-languages').value.split(',').map(s => s.trim()).filter(Boolean);
     localData.profile.interests = document.getElementById('profile-interests').value.split(',').map(s => s.trim()).filter(Boolean);
 
-    savePortfolioData(localData);
-    showToast('Profile data saved successfully!', 'success');
+    try {
+      await savePortfolioData(localData);
+      showToast('Profile data saved successfully!', 'success');
+    } catch (err) {
+      console.error(err);
+      showToast('Failed to save to cloud: ' + err.message, 'error');
+    } finally {
+      submitBtn.textContent = originalText;
+      submitBtn.disabled = false;
+    }
   });
 
   // Experience Submit
-  document.getElementById('experience-form').addEventListener('submit', (e) => {
+  document.getElementById('experience-form').addEventListener('submit', async (e) => {
     e.preventDefault();
+    const submitBtn = e.target.querySelector('button[type="submit"]');
+    const originalText = submitBtn.textContent;
+    submitBtn.textContent = 'Saving...';
+    submitBtn.disabled = true;
+
     const cards = document.querySelectorAll('#experience-list .list-item-card');
     const newList = [];
 
@@ -588,14 +606,27 @@ function setupForms() {
     });
 
     localData.workExperience = newList;
-    savePortfolioData(localData);
-    loadExperienceList();
-    showToast('Experience records saved!', 'success');
+    try {
+      await savePortfolioData(localData);
+      loadExperienceList();
+      showToast('Experience records saved!', 'success');
+    } catch (err) {
+      console.error(err);
+      showToast('Failed to save to cloud: ' + err.message, 'error');
+    } finally {
+      submitBtn.textContent = originalText;
+      submitBtn.disabled = false;
+    }
   });
 
   // Skills Submit
-  document.getElementById('skills-form').addEventListener('submit', (e) => {
+  document.getElementById('skills-form').addEventListener('submit', async (e) => {
     e.preventDefault();
+    const submitBtn = e.target.querySelector('button[type="submit"]');
+    const originalText = submitBtn.textContent;
+    submitBtn.textContent = 'Saving...';
+    submitBtn.disabled = true;
+
     const cards = document.querySelectorAll('#skills-list .list-item-card');
     const newList = [];
 
@@ -607,14 +638,27 @@ function setupForms() {
     });
 
     localData.skills = newList;
-    savePortfolioData(localData);
-    loadSkillsList();
-    showToast('Skills configuration saved!', 'success');
+    try {
+      await savePortfolioData(localData);
+      loadSkillsList();
+      showToast('Skills configuration saved!', 'success');
+    } catch (err) {
+      console.error(err);
+      showToast('Failed to save to cloud: ' + err.message, 'error');
+    } finally {
+      submitBtn.textContent = originalText;
+      submitBtn.disabled = false;
+    }
   });
 
   // Projects Submit
-  document.getElementById('projects-form').addEventListener('submit', (e) => {
+  document.getElementById('projects-form').addEventListener('submit', async (e) => {
     e.preventDefault();
+    const submitBtn = e.target.querySelector('button[type="submit"]');
+    const originalText = submitBtn.textContent;
+    submitBtn.textContent = 'Saving...';
+    submitBtn.disabled = true;
+
     const cards = document.querySelectorAll('#projects-list .list-item-card');
     const newList = [];
 
@@ -637,14 +681,26 @@ function setupForms() {
     });
 
     localData.projects = newList;
-    savePortfolioData(localData);
-    loadProjectsList();
-    showToast('Projects database updated!', 'success');
+    try {
+      await savePortfolioData(localData);
+      loadProjectsList();
+      showToast('Projects database updated!', 'success');
+    } catch (err) {
+      console.error(err);
+      showToast('Failed to save to cloud: ' + err.message, 'error');
+    } finally {
+      submitBtn.textContent = originalText;
+      submitBtn.disabled = false;
+    }
   });
 
   // Credentials Submit
-  document.getElementById('credentials-form').addEventListener('submit', (e) => {
+  document.getElementById('credentials-form').addEventListener('submit', async (e) => {
     e.preventDefault();
+    const submitBtn = e.target.querySelector('button[type="submit"]');
+    const originalText = submitBtn.textContent;
+    submitBtn.textContent = 'Saving...';
+    submitBtn.disabled = true;
     
     // Certs list
     const certCards = document.querySelectorAll('#certs-list .list-item-card');
@@ -674,15 +730,28 @@ function setupForms() {
 
     localData.certifications = newCerts;
     localData.achievements = newAchs;
-    savePortfolioData(localData);
-    loadCertsList();
-    loadAchievementsList();
-    showToast('Credentials & highlights saved!', 'success');
+    try {
+      await savePortfolioData(localData);
+      loadCertsList();
+      loadAchievementsList();
+      showToast('Credentials & highlights saved!', 'success');
+    } catch (err) {
+      console.error(err);
+      showToast('Failed to save to cloud: ' + err.message, 'error');
+    } finally {
+      submitBtn.textContent = originalText;
+      submitBtn.disabled = false;
+    }
   });
 
   // References Submit
-  document.getElementById('references-form').addEventListener('submit', (e) => {
+  document.getElementById('references-form').addEventListener('submit', async (e) => {
     e.preventDefault();
+    const submitBtn = e.target.querySelector('button[type="submit"]');
+    const originalText = submitBtn.textContent;
+    submitBtn.textContent = 'Saving...';
+    submitBtn.disabled = true;
+
     const cards = document.querySelectorAll('#references-list .list-item-card');
     const newList = [];
 
@@ -705,9 +774,17 @@ function setupForms() {
     });
 
     localData.references = newList;
-    savePortfolioData(localData);
-    loadReferencesList();
-    showToast('Reference records saved!', 'success');
+    try {
+      await savePortfolioData(localData);
+      loadReferencesList();
+      showToast('Reference records saved!', 'success');
+    } catch (err) {
+      console.error(err);
+      showToast('Failed to save to cloud: ' + err.message, 'error');
+    } finally {
+      submitBtn.textContent = originalText;
+      submitBtn.disabled = false;
+    }
   });
 }
 
@@ -740,21 +817,24 @@ function setupBackupRestore() {
           
           // Basic schema verification
           if (parsedData.profile && parsedData.skills && parsedData.projects) {
-            savePortfolioData(parsedData);
-            localData = parsedData;
-            
-            // Reload all
-            loadProfileData();
-            loadExperienceList();
-            loadSkillsList();
-            loadProjectsList();
-            loadCertsList();
-            loadAchievementsList();
-            loadReferencesList();
-            loadInbox();
-            
-            showToast('Backup restored successfully!', 'success');
-            fileInput.value = ''; // clear input
+            savePortfolioData(parsedData).then(() => {
+              localData = parsedData;
+              
+              // Reload all
+              loadProfileData();
+              loadExperienceList();
+              loadSkillsList();
+              loadProjectsList();
+              loadCertsList();
+              loadAchievementsList();
+              loadReferencesList();
+              loadInbox();
+              
+              showToast('Backup restored successfully!', 'success');
+              fileInput.value = ''; // clear input
+            }).catch(err => {
+              showToast('Failed to restore to cloud: ' + err.message, 'error');
+            });
           } else {
             showToast('Invalid file structure. Verify backup file schema.', 'error');
           }
