@@ -190,11 +190,143 @@ function initializeData() {
   }
 }
 
-function getPortfolioData() {
+// Supabase Cloud Configuration
+const SUPABASE_URL = "https://dnmsnoqsqfubbvfldgnn.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRubXNub3FzcWZ1YmJ2ZmxkZ25uIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODMwMDAxOTcsImV4cCI6MjA5ODU3NjE5N30.hnTwVPD5N5mZrV-ugTVNXk6IlFwu4F0wtEBfTEejKqc";
+
+let supabaseClient = null;
+if (typeof supabase !== 'undefined') {
+  supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  window.supabaseClient = supabaseClient;
+}
+
+function getPortfolioDataSync() {
   initializeData();
   return JSON.parse(localStorage.getItem('portfolioData'));
 }
 
-function savePortfolioData(data) {
+function savePortfolioDataSync(data) {
   localStorage.setItem('portfolioData', JSON.stringify(data));
+}
+
+async function getPortfolioData() {
+  initializeData();
+  const local = getPortfolioDataSync();
+
+  if (!supabaseClient) {
+    return local;
+  }
+
+  try {
+    const { data, error } = await supabaseClient
+      .from('portfolio_config')
+      .select('data')
+      .eq('id', 1)
+      .single();
+
+    if (error) {
+      if (error.code === 'PGRST116') { // Row not found
+        // Seed database with local data
+        await supabaseClient.from('portfolio_config').insert([{ id: 1, data: local }]);
+        return local;
+      }
+      console.warn("Supabase fetch error, using local fallback:", error);
+      return local;
+    }
+
+    if (data && data.data) {
+      // Sync local storage with DB
+      savePortfolioDataSync(data.data);
+      return data.data;
+    }
+  } catch (err) {
+    console.warn("Supabase sync failed, using local storage:", err);
+  }
+
+  return local;
+}
+
+async function savePortfolioData(data) {
+  savePortfolioDataSync(data);
+  if (!supabaseClient) return;
+
+  try {
+    const { error } = await supabaseClient
+      .from('portfolio_config')
+      .upsert({ id: 1, data: data, updated_at: new Date().toISOString() });
+    
+    if (error) {
+      console.error("Failed to sync portfolio data to Supabase:", error);
+      throw error;
+    }
+  } catch (err) {
+    console.error("Supabase upsert exception:", err);
+    throw err;
+  }
+}
+
+async function fetchInboxMessages() {
+  if (!supabaseClient) {
+    return getPortfolioDataSync().inbox || [];
+  }
+  try {
+    const { data, error } = await supabaseClient
+      .from('inbox_messages')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      console.warn("Supabase fetch inbox error, using local:", error);
+      return getPortfolioDataSync().inbox || [];
+    }
+    return data || [];
+  } catch (err) {
+    console.warn("Supabase fetch inbox exception:", err);
+    return getPortfolioDataSync().inbox || [];
+  }
+}
+
+async function deleteInboxMessage(id) {
+  if (!supabaseClient) {
+    const data = getPortfolioDataSync();
+    data.inbox = data.inbox.filter(m => m.id !== id);
+    savePortfolioDataSync(data);
+    return;
+  }
+  try {
+    if (typeof id === 'number') {
+      const { error } = await supabaseClient
+        .from('inbox_messages')
+        .delete()
+        .eq('id', id);
+      if (error) throw error;
+    } else {
+      // Local fallback id
+      const data = getPortfolioDataSync();
+      data.inbox = data.inbox.filter(m => m.id !== id);
+      savePortfolioDataSync(data);
+    }
+  } catch (err) {
+    console.error("Supabase delete message error:", err);
+    throw err;
+  }
+}
+
+async function clearAllInboxMessages() {
+  if (!supabaseClient) {
+    const data = getPortfolioDataSync();
+    data.inbox = [];
+    savePortfolioDataSync(data);
+    return;
+  }
+  try {
+    const { error } = await supabaseClient
+      .from('inbox_messages')
+      .delete()
+      .neq('id', 0); // deletes all rows
+    if (error) throw error;
+  } catch (err) {
+    console.error("Supabase clear messages error:", err);
+    throw err;
+  }
 }

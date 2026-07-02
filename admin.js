@@ -1,8 +1,70 @@
 // Admin Panel Dashboard Logic
 let localData = null;
 
-document.addEventListener('DOMContentLoaded', () => {
-  localData = getPortfolioData();
+document.addEventListener('DOMContentLoaded', async () => {
+  // 1. Setup Auth Checking
+  if (window.supabaseClient) {
+    // Check if user is logged in
+    const { data: { session } } = await window.supabaseClient.auth.getSession();
+    if (!session) {
+      showLoginScreen();
+    } else {
+      hideLoginScreen();
+      await initializeDashboard();
+    }
+
+    // Listen for auth changes
+    window.supabaseClient.auth.onAuthStateChange(async (event, session) => {
+      if (event === 'SIGNED_IN') {
+        hideLoginScreen();
+        await initializeDashboard();
+      } else if (event === 'SIGNED_OUT') {
+        showLoginScreen();
+      }
+    });
+
+    // Setup Login Form handler
+    const loginForm = document.getElementById('admin-login-form');
+    if (loginForm) {
+      loginForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = document.getElementById('login-email').value.trim();
+        const password = document.getElementById('login-password').value.trim();
+        const statusMsg = document.getElementById('login-status');
+        statusMsg.textContent = 'Signing in...';
+
+        const { error } = await window.supabaseClient.auth.signInWithPassword({ email, password });
+        if (error) {
+          statusMsg.textContent = error.message;
+        } else {
+          statusMsg.textContent = '';
+        }
+      });
+    }
+
+    // Setup Logout handler
+    const logoutBtn = document.getElementById('btn-admin-logout');
+    if (logoutBtn) {
+      logoutBtn.addEventListener('click', async () => {
+        await window.supabaseClient.auth.signOut();
+      });
+    }
+  } else {
+    // No supabase client loaded, fallback to pure offline local mode
+    await initializeDashboard();
+  }
+});
+
+function showLoginScreen() {
+  document.getElementById('admin-login-screen').style.display = 'flex';
+}
+
+function hideLoginScreen() {
+  document.getElementById('admin-login-screen').style.display = 'none';
+}
+
+async function initializeDashboard() {
+  localData = await getPortfolioData();
   
   setupNavigation();
   loadProfileData();
@@ -15,7 +77,7 @@ document.addEventListener('DOMContentLoaded', () => {
   loadInbox();
   setupBackupRestore();
   setupForms();
-});
+}
 
 // Sidebar Navigation switcher
 function setupNavigation() {
@@ -427,47 +489,57 @@ window.removeReference = function(idx) {
 // 8. Inbox panel setup
 function loadInbox() {
   const container = document.getElementById('inbox-list');
-  container.innerHTML = '';
+  container.innerHTML = '<div style="text-align:center; padding: 20px;">Loading messages...</div>';
 
-  const messages = localData.inbox || [];
+  fetchInboxMessages().then(messages => {
+    container.innerHTML = '';
+    if (messages.length === 0) {
+      container.innerHTML = `<div class="empty-state">No messages in your inbox.</div>`;
+      return;
+    }
 
-  if (messages.length === 0) {
-    container.innerHTML = `<div class="empty-state">No messages in your inbox.</div>`;
-    return;
-  }
-
-  messages.forEach((msg, idx) => {
-    const card = document.createElement('div');
-    card.className = 'message-card';
-    card.innerHTML = `
-      <button type="button" class="btn-remove-item" onclick="deleteMessage(${idx})" title="Delete message">×</button>
-      <div class="message-header">
-        <div>
-          <span class="msg-sender">${msg.name}</span>
-          <span class="msg-email">&lt;${msg.email}&gt;</span>
+    messages.forEach((msg) => {
+      const card = document.createElement('div');
+      card.className = 'message-card';
+      const msgId = msg.id;
+      const msgDate = msg.created_at ? new Date(msg.created_at).toLocaleString() : (msg.date || '');
+      card.innerHTML = `
+        <button type="button" class="btn-remove-item" onclick="deleteMessage('${msgId}')" title="Delete message">×</button>
+        <div class="message-header">
+          <div>
+            <span class="msg-sender">${msg.name}</span>
+            <span class="msg-email">&lt;${msg.email}&gt;</span>
+          </div>
+          <span class="msg-date">${msgDate}</span>
         </div>
-        <span class="msg-date">${msg.date}</span>
-      </div>
-      <div class="msg-subject">Subject: ${msg.subject}</div>
-      <div class="msg-body">${msg.message}</div>
-    `;
-    container.appendChild(card);
+        <div class="msg-subject">Subject: ${msg.subject}</div>
+        <div class="msg-body">${msg.message}</div>
+      `;
+      container.appendChild(card);
+    });
+  }).catch(err => {
+    container.innerHTML = `<div class="empty-state" style="color: var(--danger-color);">Failed to load messages from cloud.</div>`;
   });
 }
 
-window.deleteMessage = function(idx) {
-  localData.inbox.splice(idx, 1);
-  savePortfolioData(localData);
-  loadInbox();
-  showToast('Message deleted.', 'success');
+window.deleteMessage = function(id) {
+  const parsedId = isNaN(id) ? id : parseInt(id, 10);
+  deleteInboxMessage(parsedId).then(() => {
+    loadInbox();
+    showToast('Message deleted.', 'success');
+  }).catch(err => {
+    showToast('Error deleting message: ' + err.message, 'error');
+  });
 };
 
 window.clearInbox = function() {
   if (confirm('Are you sure you want to delete all messages?')) {
-    localData.inbox = [];
-    savePortfolioData(localData);
-    loadInbox();
-    showToast('Inbox cleared.', 'success');
+    clearAllInboxMessages().then(() => {
+      loadInbox();
+      showToast('Inbox cleared.', 'success');
+    }).catch(err => {
+      showToast('Error clearing inbox: ' + err.message, 'error');
+    });
   }
 };
 

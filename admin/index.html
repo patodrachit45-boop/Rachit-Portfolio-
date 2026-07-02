@@ -4,10 +4,34 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>System Admin Panel | Rachit Patodiya Portfolio</title>
+  <!-- Supabase CDN Client -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <!-- Stylesheets -->
   <link rel="stylesheet" href="../admin.css?v=4">
 </head>
 <body>
+
+  <!-- Admin Login Screen Overlay -->
+  <div id="admin-login-screen" class="login-screen-overlay" style="display: none;">
+    <div class="login-card">
+      <div class="login-card-header">
+        <h2>🔑 Portfolio CMS</h2>
+        <p>Please log in to manage your website</p>
+      </div>
+      <form id="admin-login-form">
+        <div class="form-group">
+          <label class="form-label">Email Address</label>
+          <input type="email" id="login-email" class="form-control" required placeholder="admin@domain.com">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input type="password" id="login-password" class="form-control" required placeholder="••••••••">
+        </div>
+        <button type="submit" class="btn-primary" style="width: 100%; margin-top: 10px;">Sign In</button>
+      </form>
+      <div class="login-status-message" id="login-status" style="color: var(--danger-color); margin-top: 15px; text-align: center; font-size: 0.9rem;"></div>
+    </div>
+  </div>
 
   <!-- Top mobile header toggle -->
   <div class="mobile-nav-header">
@@ -32,9 +56,12 @@
       <div class="menu-item" data-target="panel-backup">💾 Backup & Restore</div>
     </div>
 
-    <div class="sidebar-footer">
+    <div class="sidebar-footer" style="gap: 10px; display: flex; flex-direction: column;">
       <button class="btn-view-site" onclick="window.location.href='../index.html'">
         <span>🌐</span> Back to Website
+      </button>
+      <button type="button" class="btn-secondary" id="btn-admin-logout" style="width: 100%; border-color: var(--danger-color); color: var(--danger-color); padding: 8px 12px; font-size: 0.85rem;">
+        <span>🚪</span> Sign Out
       </button>
     </div>
   </aside>

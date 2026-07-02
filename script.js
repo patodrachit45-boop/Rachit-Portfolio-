@@ -1,11 +1,20 @@
 // Portfolio Rendering and Dynamic Behavior
 document.addEventListener('DOMContentLoaded', () => {
-  const data = getPortfolioData();
-  renderPortfolio(data);
+  // Load instantly from cache
+  const cachedData = getPortfolioDataSync();
+  renderPortfolio(cachedData);
+  
   setupNavigation();
   setupContactForm();
   setupScrollAnimations();
   setupLightbox();
+
+  // Async background sync with Supabase
+  getPortfolioData().then(dbData => {
+    if (dbData && JSON.stringify(dbData) !== JSON.stringify(cachedData)) {
+      renderPortfolio(dbData);
+    }
+  }).catch(err => console.warn("Supabase background sync skipped:", err));
 });
 
 // Render elements using data.js structure
@@ -306,23 +315,50 @@ function setupContactForm() {
       return;
     }
 
-    // Load data, append message, save back
-    const data = getPortfolioData();
-    const newMessage = {
-      id: 'msg_' + Date.now(),
-      name,
-      email,
-      subject: subject || 'No Subject',
-      message,
-      date: new Date().toLocaleString()
-    };
+    const submitBtn = form.querySelector('button[type="submit"]');
+    const originalBtnText = submitBtn.textContent;
+    submitBtn.textContent = 'Sending...';
+    submitBtn.disabled = true;
 
-    data.inbox.push(newMessage);
-    savePortfolioData(data);
-
-    // Feedback
-    showToast('Message sent successfully! Thank you.', 'success');
-    form.reset();
+    if (window.supabaseClient) {
+      window.supabaseClient
+        .from('inbox_messages')
+        .insert([{ name, email, subject: subject || 'No Subject', message }])
+        .then(({ error }) => {
+          submitBtn.textContent = originalBtnText;
+          submitBtn.disabled = false;
+          if (error) {
+            console.error('Supabase error:', error);
+            showToast('Error sending message. Please try again.', 'error');
+          } else {
+            showToast('Message sent successfully! Thank you.', 'success');
+            form.reset();
+          }
+        })
+        .catch(err => {
+          submitBtn.textContent = originalBtnText;
+          submitBtn.disabled = false;
+          console.error('Supabase exception:', err);
+          showToast('Error sending message. Please try again.', 'error');
+        });
+    } else {
+      // Local storage fallback
+      const data = getPortfolioDataSync();
+      const newMessage = {
+        id: 'msg_' + Date.now(),
+        name,
+        email,
+        subject: subject || 'No Subject',
+        message,
+        date: new Date().toLocaleString()
+      };
+      data.inbox.push(newMessage);
+      savePortfolioDataSync(data);
+      submitBtn.textContent = originalBtnText;
+      submitBtn.disabled = false;
+      showToast('Message sent successfully! Thank you.', 'success');
+      form.reset();
+    }
   });
 }
 
