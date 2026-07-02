@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rachit Patodiya | Digital Marketer Portfolio</title>
+  <meta name="description" content="Portfolio of Rachit Patodiya, Digital Marketer specializing in SEO, SEM, Lead Generation, and Social Media Marketing. View projects, skills, education, and credentials.">
+  <meta name="keywords" content="Rachit Patodiya, Digital Marketer, SEO Specialist, Lead Generation, Meta Ads, Alliance University, Portfolio, Surat">
+  <meta name="author" content="Rachit Patodiya">
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="style.css?v=6">
+</head>
+<body>
+
+  <!-- Hero / Home Section -->
+  <header id="home" class="hero">
+    <div class="hero-avatar" id="hero-avatar">
+      <img src="" alt="Rachit Patodiya Avatar" id="hero-avatar-img">
+    </div>
+    <h3>My Name Is</h3>
+    <h1 id="hero-name">Rachit Patodiya</h1>
+    <p id="hero-tagline">Digital Marketer | SEO Specialist | Lead Generation</p>
+    
+    <!-- Computer Mouse Scroll Indicator -->
+    <div class="scroll-indicator">
+      <div class="mouse">
+        <div class="mouse-wheel"></div>
+      </div>
+    </div>
+
+    <!-- Navigation Bar (Positioned at bottom of Hero on load, then sticky on scroll) -->
+    <div class="navbar-container" id="navbar-container">
+      <nav class="navbar">
+        <button class="menu-toggle" id="menu-toggle" aria-label="Toggle Navigation">☰</button>
+        <ul class="nav-links" id="nav-links-container">
+          <li><a href="#home" class="active">Home</a></li>
+          <li><a href="#about">About</a></li>
+          <li><a href="#skills">Skills & Exp</a></li>
+          <li><a href="#portfolio">Portfolio</a></li>
+          <li><a href="#achievements">Achievements</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- About Section -->
+    <section id="about">
+      <h2 class="section-title">About Me</h2>
+      <div class="about-grid">
+        <!-- Left: Biography and Info -->
+        <div class="about-info">
+          <h3 id="about-role">Digital Marketer</h3>
+          <p class="about-description" id="about-description">
+            Creative and data-driven marketing graduate with a passion for digital marketing, seeking an entry-level position to leverage skills in SEO, SEM, social media marketing and analytics to drive brand growth.
+          </p>
+          
+          <div class="contact-meta">
+            <div class="meta-item">
+              <span class="meta-label">Email</span>
+              <span class="meta-value" id="about-email">patodrachit45@gmail.com</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Phone</span>
+              <span class="meta-value" id="about-phone">7359747911</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Location</span>
+              <span class="meta-value" id="about-address">Surat, Gujarat</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">LinkedIn</span>
+              <span class="meta-value">
+                <a href="" target="_blank" id="about-linkedin" style="color: var(--accent-color); font-weight:600;"><span id="about-linkedin-text">linkedin.com</span></a>
+              </span>
+            </div>
+          </div>
+
+          <!-- Languages chips -->
+          <div class="chip-title">Languages</div>
+          <div class="chips-container" id="languages-chips">
+            <!-- Dynamically Rendered -->
+          </div>
+
+          <!-- Interests chips -->
+          <div class="chip-title">Interests</div>
+          <div class="chips-container" id="interests-chips">
+            <!-- Dynamically Rendered -->
+          </div>
+        </div>
+
+        <!-- Right: Education Timeline -->
+        <div class="about-education">
+          <h3 style="font-size: 1.8rem; margin-bottom: 20px;">Education Journey</h3>
+          <div class="timeline" id="education-timeline">
+            <!-- Dynamically Rendered -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Skills & Experience Section -->
+    <section id="skills" style="background-color: var(--bg-secondary); max-width: 100%; width: 100%;">
+      <div style="max-width: 1200px; margin: 0 auto; padding: 0 20px;">
+        <h2 class="section-title">Skills & Experience</h2>
+        
+        <div class="about-grid" style="margin-bottom: 60px;">
+          <!-- Left Column: Experience -->
+          <div>
+            <h3 style="font-size: 1.8rem; margin-bottom: 30px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">Work Experience</h3>
+            <div class="exp-timeline" id="experience-timeline">
+              <!-- Dynamically Rendered -->
+            </div>
+          </div>
+
+          <!-- Right Column: Interactive Skills Bars -->
+          <div>
+            <h3 style="font-size: 1.8rem; margin-bottom: 30px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">Marketing Competency</h3>
+            <div id="skills-bars-container" style="display: flex; flex-direction: column; gap: 20px;">
+              <!-- Dynamically Rendered -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Portfolio Section (Projects & Certifications) -->
+    <section id="portfolio">
+      <h2 class="section-title">Portfolio Projects</h2>
+      
+      <!-- Filters -->
+      <div class="portfolio-filters">
+        <button class="filter-btn active" data-filter="all" id="filter-all">All</button>
+        <button class="filter-btn" data-filter="Social Media" id="filter-social">Social Media</button>
+        <button class="filter-btn" data-filter="Paid Ads" id="filter-ads">Paid Ads</button>
+      </div>
+
+      <!-- Projects Grid -->
+      <div class="portfolio-grid" id="portfolio-grid">
+        <!-- Dynamically Rendered -->
+      </div>
+
+      <!-- Certifications -->
+      <div class="certifications-section" id="certifications-section">
+        <h3>Professional Certifications</h3>
+        <div class="certs-grid" id="certifications-grid">
+          <!-- Dynamically Rendered -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Achievements Section -->
+    <section id="achievements" style="background-color: var(--bg-secondary); max-width: 100%; width: 100%;">
+      <div style="max-width: 1200px; margin: 0 auto; padding: 0 20px;">
+        <h2 class="section-title">Achievements</h2>
+        <div class="achievements-grid" id="achievements-grid">
+          <!-- Dynamically Rendered -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact">
+      <h2 class="section-title">Get In Touch</h2>
+      <div class="contact-grid">
+        
+        <!-- Left: Contact info cards & Reference info -->
+        <div class="contact-info-cards">
+          <div class="info-card">
+            <div class="info-icon">📞</div>
+            <div class="info-details">
+              <h4>Call Me</h4>
+              <p id="contact-card-phone">7359747911</p>
+            </div>
+          </div>
+
+          <div class="info-card">
+            <div class="info-icon">✉️</div>
+            <div class="info-details">
+              <h4>Email Me</h4>
+              <p id="contact-card-email">patodrachit45@gmail.com</p>
+            </div>
+          </div>
+
+          <div class="info-card">
+            <div class="info-icon">📍</div>
+            <div class="info-details">
+              <h4>Location</h4>
+              <p id="contact-card-address">Surat, Gujarat</p>
+            </div>
+          </div>
+
+          <!-- Academic Reference Card -->
+          <div id="references-container">
+            <!-- Dynamically Rendered -->
+          </div>
+        </div>
+
+        <!-- Right: Contact Form -->
+        <div class="contact-form-container">
+          <h3>Send Me A Message</h3>
+          <form id="contact-form" autocomplete="off">
+            <div class="form-group">
+              <label for="form-name" class="form-label">Full Name *</label>
+              <input type="text" id="form-name" class="form-control" placeholder="John Doe" required>
+            </div>
+            <div class="form-group">
+              <label for="form-email" class="form-label">Email Address *</label>
+              <input type="email" id="form-email" class="form-control" placeholder="john@example.com" required>
+            </div>
+            <div class="form-group">
+              <label for="form-subject" class="form-label">Subject</label>
+              <input type="text" id="form-subject" class="form-control" placeholder="Inquiry about digital marketing services">
+            </div>
+            <div class="form-group">
+              <label for="form-message" class="form-label">Message *</label>
+              <textarea id="form-message" class="form-control" placeholder="Hello Rachit, I would like to discuss..." required></textarea>
+            </div>
+            <button type="submit" class="submit-btn" id="form-submit-btn">Send Message</button>
+          </form>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <p>&copy; 2026 Rachit Patodiya. All Rights Reserved.</p>
+    <p>Professional Digital Marketer Portfolio Website</p>
+  </footer>
+
+  <!-- Lightbox Modal for Images -->
+  <div id="image-lightbox" class="lightbox">
+    <span class="lightbox-close" id="lightbox-close">&times;</span>
+    <img class="lightbox-content" id="lightbox-img" alt="Full size preview">
+    <div id="lightbox-caption" class="lightbox-caption"></div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="data.js?v=6"></script>
+  <script src="script.js?v=6"></script>
+</body>
+</html>

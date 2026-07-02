@@ -1,0 +1,12 @@
+# System files
+.DS_Store
+Thumbs.db
+
+# Gemini Config
+.gemini/
+.agents/
+.vscode/
+
+# Local backup / temporary files
+*.bak
+*.tmp
