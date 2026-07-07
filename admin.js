@@ -1,6 +1,127 @@
 // Admin Panel Dashboard Logic
 let localData = null;
 
+// Browser-based image downscaling & compression utility
+function compressImage(file, maxWidth, maxHeight, quality) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const img = new Image();
+      img.src = event.target.result;
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        let width = img.width;
+        let height = img.height;
+
+        if (width > height) {
+          if (width > maxWidth) {
+            height = Math.round((height * maxWidth) / width);
+            width = maxWidth;
+          }
+        } else {
+          if (height > maxHeight) {
+            width = Math.round((width * maxHeight) / height);
+            height = maxHeight;
+          }
+        }
+
+        canvas.width = width;
+        canvas.height = height;
+
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, width, height);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.onerror = (err) => reject(err);
+    };
+    reader.onerror = (err) => reject(err);
+    reader.readAsDataURL(file);
+  });
+}
+
+function compressBase64Image(base64Str, maxWidth, maxHeight, quality) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.src = base64Str;
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      let width = img.width;
+      let height = img.height;
+
+      if (width > height) {
+        if (width > maxWidth) {
+          height = Math.round((height * maxWidth) / width);
+          width = maxWidth;
+        }
+      } else {
+        if (height > maxHeight) {
+          width = Math.round((width * maxHeight) / height);
+          height = maxHeight;
+        }
+      }
+
+      canvas.width = width;
+      canvas.height = height;
+
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, width, height);
+      resolve(canvas.toDataURL('image/jpeg', quality));
+    };
+    img.onerror = (err) => reject(err);
+  });
+}
+
+async function optimizeExistingImages() {
+  let updated = false;
+
+  // 1. Optimize profile avatar
+  if (localData && localData.profile && localData.profile.avatar && localData.profile.avatar.startsWith('data:image/') && localData.profile.avatar.length > 150000) {
+    try {
+      localData.profile.avatar = await compressBase64Image(localData.profile.avatar, 300, 300, 0.8);
+      updated = true;
+    } catch(e) { console.error("Failed to compress avatar:", e); }
+  }
+
+  // 2. Optimize projects
+  if (localData && localData.projects) {
+    for (let i = 0; i < localData.projects.length; i++) {
+      const proj = localData.projects[i];
+      if (proj.image && proj.image.startsWith('data:image/') && proj.image.length > 150000) {
+        try {
+          proj.image = await compressBase64Image(proj.image, 800, 800, 0.75);
+          updated = true;
+        } catch(e) { console.error("Failed to compress project image:", e); }
+      }
+    }
+  }
+
+  // 3. Optimize certifications
+  if (localData && localData.certifications) {
+    for (let i = 0; i < localData.certifications.length; i++) {
+      const cert = localData.certifications[i];
+      if (cert.image && cert.image.startsWith('data:image/') && cert.image.length > 150000) {
+        try {
+          cert.image = await compressBase64Image(cert.image, 1000, 1000, 0.75);
+          updated = true;
+        } catch(e) { console.error("Failed to compress cert image:", e); }
+      }
+    }
+  }
+
+  if (updated) {
+    showToast('Optimizing database size for faster loading...', 'info');
+    try {
+      await savePortfolioData(localData);
+      showToast('Database optimized and compressed!', 'success');
+      loadProfileData();
+      loadProjectsList();
+      loadCertsList();
+    } catch (err) {
+      console.error("Auto-optimize save failed:", err);
+    }
+  }
+}
+
 document.addEventListener('DOMContentLoaded', async () => {
   // 1. Setup Auth Checking
   if (window.supabaseClient) {
@@ -77,6 +198,11 @@ async function initializeDashboard() {
   loadInbox();
   setupBackupRestore();
   setupForms();
+
+  // Run database background compression/optimization for large images
+  setTimeout(() => {
+    optimizeExistingImages();
+  }, 1000);
 }
 
 // Sidebar Navigation switcher
@@ -136,17 +262,19 @@ function loadProfileData() {
   fileInput.addEventListener('change', (e) => {
     const file = e.target.files[0];
     if (file) {
-      if (file.size > 2000000) {
-        showToast('Image size exceeds 2MB limit.', 'error');
+      if (file.size > 5000000) {
+        showToast('Image size exceeds 5MB limit.', 'error');
         return;
       }
-      const reader = new FileReader();
-      reader.onload = function(evt) {
-        const base64Str = evt.target.result;
+      showToast('Optimizing avatar image...', 'info');
+      compressImage(file, 300, 300, 0.8).then(base64Str => {
         document.getElementById('avatar-img-preview').src = base64Str;
         localData.profile.avatar = base64Str;
-      };
-      reader.readAsDataURL(file);
+        showToast('Avatar optimized!', 'success');
+      }).catch(err => {
+        showToast('Image compression failed.', 'error');
+        console.error(err);
+      });
     }
   });
 }
@@ -300,17 +428,19 @@ function loadProjectsList() {
 window.uploadProjectImage = function(event, idx) {
   const file = event.target.files[0];
   if (file) {
-    if (file.size > 2000000) {
-      showToast('Image size exceeds 2MB limit.', 'error');
+    if (file.size > 5000000) {
+      showToast('Image size exceeds 5MB limit.', 'error');
       return;
     }
-    const reader = new FileReader();
-    reader.onload = function(evt) {
-      const base64Str = evt.target.result;
+    showToast('Optimizing project image...', 'info');
+    compressImage(file, 800, 800, 0.75).then(base64Str => {
       localData.projects[idx].image = base64Str;
       loadProjectsList();
-    };
-    reader.readAsDataURL(file);
+      showToast('Project image optimized!', 'success');
+    }).catch(err => {
+      showToast('Image compression failed.', 'error');
+      console.error(err);
+    });
   }
 };
 
@@ -368,17 +498,19 @@ function loadCertsList() {
 window.uploadCertImage = function(event, idx) {
   const file = event.target.files[0];
   if (file) {
-    if (file.size > 2000000) {
-      showToast('Image size exceeds 2MB limit.', 'error');
+    if (file.size > 5000000) {
+      showToast('Image size exceeds 5MB limit.', 'error');
       return;
     }
-    const reader = new FileReader();
-    reader.onload = function(evt) {
-      const base64Str = evt.target.result;
+    showToast('Optimizing certificate image...', 'info');
+    compressImage(file, 1000, 1000, 0.75).then(base64Str => {
       localData.certifications[idx].image = base64Str;
       loadCertsList();
-    };
-    reader.readAsDataURL(file);
+      showToast('Certificate image optimized!', 'success');
+    }).catch(err => {
+      showToast('Image compression failed.', 'error');
+      console.error(err);
+    });
   }
 };
 

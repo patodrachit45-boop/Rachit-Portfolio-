@@ -141,7 +141,7 @@ function renderPortfolio(data) {
     card.className = 'portfolio-card';
     card.setAttribute('data-category', project.category);
     card.innerHTML = `
-      ${project.image ? `<div class="portfolio-card-img"><img src="${project.image}" alt="${project.title}" class="lightbox-trigger" data-caption="${project.title}"></div>` : ''}
+      ${project.image ? `<div class="portfolio-card-img"><img src="${project.image}" alt="${project.title}" class="lightbox-trigger" data-caption="${project.title}" loading="lazy"></div>` : ''}
       <div class="portfolio-card-content">
         <div class="project-category">${project.category}</div>
         <h4 class="project-title">${project.title}</h4>
@@ -162,7 +162,7 @@ function renderPortfolio(data) {
     const card = document.createElement('div');
     card.className = 'cert-card';
     card.innerHTML = `
-      ${cert.image ? `<img src="${cert.image}" alt="${cert.title}" class="cert-thumb lightbox-trigger" data-caption="${cert.title}">` : '<div class="cert-icon">📜</div>'}
+      ${cert.image ? `<img src="${cert.image}" alt="${cert.title}" class="cert-thumb lightbox-trigger" data-caption="${cert.title}" loading="lazy">` : '<div class="cert-icon">📜</div>'}
       <div class="cert-title">${cert.title}</div>
     `;
     certsGrid.appendChild(card);
