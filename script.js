@@ -193,13 +193,29 @@ function renderPortfolio(data) {
   data.references.forEach(ref => {
     const card = document.createElement('div');
     card.className = 'reference-card';
+    
+    // Build contact info section dynamically
+    let contactInfoHTML = '';
+    if (ref.phone) {
+      contactInfoHTML += `<span><strong>Phone:</strong> ${ref.phone}</span>`;
+    }
+    if (ref.email) {
+      if (ref.email.includes('@')) {
+        contactInfoHTML += `<span><strong>Email:</strong> <a href="mailto:${ref.email}">${ref.email}</a></span>`;
+      } else {
+        contactInfoHTML += `<span>${ref.email}</span>`;
+      }
+    }
+    if (!ref.phone && !ref.email) {
+      contactInfoHTML += `<span style="font-style: italic; color: var(--text-muted); display: block; margin-top: 5px;">Contact details available upon request.</span>`;
+    }
+
     card.innerHTML = `
       <h4>Professional Reference</h4>
       <div class="ref-name">${ref.name}</div>
       <div class="ref-role">${ref.role} | ${ref.institution}</div>
       <div class="ref-contact-info">
-        <span><strong>Phone:</strong> ${ref.phone}</span>
-        <span><strong>Email:</strong> <a href="mailto:${ref.email}">${ref.email}</a></span>
+        ${contactInfoHTML}
       </div>
     `;
     refsContainer.appendChild(card);

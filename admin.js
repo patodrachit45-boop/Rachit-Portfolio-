@@ -593,8 +593,8 @@ function loadReferencesList() {
         </div>
       </div>
       <div class="form-group">
-        <label class="form-label">Email Address *</label>
-        <input type="email" class="form-control ref-email" value="${ref.email}" required>
+        <label class="form-label">Email Address / Contact Info (Optional)</label>
+        <input type="text" class="form-control ref-email" value="${ref.email || ''}" placeholder="e.g. contact@institution.com or Contact details available upon request.">
       </div>
     `;
     container.appendChild(card);
@@ -608,7 +608,7 @@ window.addReference = function() {
     role: 'Professor / Director',
     institution: 'University / Company',
     phone: '',
-    email: 'contact@institution.com'
+    email: ''
   });
   loadReferencesList();
 };
