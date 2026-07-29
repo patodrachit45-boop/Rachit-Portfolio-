@@ -150,51 +150,61 @@ const DEFAULT_PORTFOLIO_DATA = {
   inbox: []
 };
 
+// Ensure database or local storage data matches required schema
+function ensureValidSchema(data) {
+  if (!data || typeof data !== 'object') {
+    return JSON.parse(JSON.stringify(DEFAULT_PORTFOLIO_DATA));
+  }
+  
+  let updated = false;
+  const keys = ['profile', 'workExperience', 'education', 'skills', 'projects', 'certifications', 'achievements', 'references', 'inbox'];
+  
+  keys.forEach(k => {
+    if (!data[k]) {
+      data[k] = DEFAULT_PORTFOLIO_DATA[k];
+      updated = true;
+    }
+  });
+
+  if (data.projects) {
+    data.projects.forEach((p, idx) => {
+      if (!p.image) {
+        // Match default index placeholders
+        const defaultProj = DEFAULT_PORTFOLIO_DATA.projects[idx] || DEFAULT_PORTFOLIO_DATA.projects[0];
+        p.image = defaultProj.image;
+        updated = true;
+      }
+      if (p.link === undefined) {
+        p.link = "";
+        updated = true;
+      }
+    });
+  }
+
+  if (data.certifications) {
+    data.certifications.forEach((c, idx) => {
+      if (!c.image) {
+        const defaultCert = DEFAULT_PORTFOLIO_DATA.certifications[idx] || DEFAULT_PORTFOLIO_DATA.certifications[0];
+        c.image = defaultCert.image;
+        updated = true;
+      }
+    });
+  }
+
+  return data;
+}
+
 // Initialize localStorage if not present
 function initializeData() {
   if (!localStorage.getItem('portfolioData')) {
     localStorage.setItem('portfolioData', JSON.stringify(DEFAULT_PORTFOLIO_DATA));
   } else {
-    // Migration: ensure image fields are present for existing configurations
-    const data = JSON.parse(localStorage.getItem('portfolioData'));
-    let updated = false;
-
-    // Check if the base properties are present. If not, seed them from defaults.
-    const keys = ['profile', 'workExperience', 'education', 'skills', 'projects', 'certifications', 'achievements', 'references', 'inbox'];
-    keys.forEach(k => {
-      if (!data[k]) {
-        data[k] = DEFAULT_PORTFOLIO_DATA[k];
-        updated = true;
-      }
-    });
-
-    if (data.projects) {
-      data.projects.forEach((p, idx) => {
-        if (!p.image) {
-          // Match default index placeholders
-          const defaultProj = DEFAULT_PORTFOLIO_DATA.projects[idx] || DEFAULT_PORTFOLIO_DATA.projects[0];
-          p.image = defaultProj.image;
-          updated = true;
-        }
-        if (p.link === undefined) {
-          p.link = "";
-          updated = true;
-        }
-      });
-    }
-
-    if (data.certifications) {
-      data.certifications.forEach((c, idx) => {
-        if (!c.image) {
-          const defaultCert = DEFAULT_PORTFOLIO_DATA.certifications[idx] || DEFAULT_PORTFOLIO_DATA.certifications[0];
-          c.image = defaultCert.image;
-          updated = true;
-        }
-      });
-    }
-
-    if (updated) {
-      localStorage.setItem('portfolioData', JSON.stringify(data));
+    try {
+      const data = JSON.parse(localStorage.getItem('portfolioData'));
+      const validated = ensureValidSchema(data);
+      localStorage.setItem('portfolioData', JSON.stringify(validated));
+    } catch (e) {
+      localStorage.setItem('portfolioData', JSON.stringify(DEFAULT_PORTFOLIO_DATA));
     }
   }
 }
@@ -236,21 +246,26 @@ async function getPortfolioData() {
     if (error) {
       if (error.code === 'PGRST116') { // Row not found
         // Seed database with local data
-        await supabaseClient.from('portfolio_config').insert([{ id: 1, data: local }]);
-        return local;
+        const seeded = ensureValidSchema(local);
+        await supabaseClient.from('portfolio_config').insert([{ id: 1, data: seeded }]);
+        savePortfolioDataSync(seeded);
+        return seeded;
       }
       console.warn("Supabase fetch error, using local fallback:", error);
       return local;
     }
 
     if (data && data.data && Object.keys(data.data).length > 0) {
+      const validated = ensureValidSchema(data.data);
       // Sync local storage with DB
-      savePortfolioDataSync(data.data);
-      return data.data;
+      savePortfolioDataSync(validated);
+      return validated;
     } else {
       // Seed database with local data since database row is empty
-      await supabaseClient.from('portfolio_config').upsert({ id: 1, data: local });
-      return local;
+      const validated = ensureValidSchema(local);
+      await supabaseClient.from('portfolio_config').upsert({ id: 1, data: validated });
+      savePortfolioDataSync(validated);
+      return validated;
     }
   } catch (err) {
     console.warn("Supabase sync failed, using local storage:", err);
