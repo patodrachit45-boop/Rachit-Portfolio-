@@ -125,21 +125,18 @@ async function optimizeExistingImages() {
 document.addEventListener('DOMContentLoaded', async () => {
   // 1. Setup Auth Checking
   if (window.supabaseClient) {
-    // Check if user is logged in
-    const { data: { session } } = await window.supabaseClient.auth.getSession();
-    if (!session) {
-      showLoginScreen();
-    } else {
-      hideLoginScreen();
-      await initializeDashboard();
-    }
+    window.dashboardInitialized = false;
 
-    // Listen for auth changes
+    // Listen for auth changes (handles initial check and state changes)
     window.supabaseClient.auth.onAuthStateChange(async (event, session) => {
-      if (event === 'SIGNED_IN') {
+      if (session) {
         hideLoginScreen();
-        await initializeDashboard();
-      } else if (event === 'SIGNED_OUT') {
+        if (!window.dashboardInitialized) {
+          window.dashboardInitialized = true;
+          await initializeDashboard();
+        }
+      } else {
+        window.dashboardInitialized = false;
         showLoginScreen();
       }
     });
